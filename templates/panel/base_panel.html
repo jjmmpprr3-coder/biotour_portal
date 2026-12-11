@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block head %}
+<style>
+  .panel { display: grid; grid-template-columns: 220px 1fr; gap: 1.5rem; }
+  .panel-menu { background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px; padding: 1rem; align-self: start; }
+  .panel-menu h2 { font-size: 1rem; margin: 0 0 .6rem; color: var(--suave); }
+  .panel-menu a { display: block; padding: .45rem .6rem; border-radius: 8px; color: var(--texto); text-decoration: none; }
+  .panel-menu a.activo, .panel-menu a:hover { background: #e6efe8; }
+  .tabla { width: 100%; border-collapse: collapse; background: var(--blanco); }
+  .tabla th, .tabla td { padding: .6rem; border-bottom: 1px solid var(--borde); text-align: left; vertical-align: top; }
+  .tabla th { background: var(--turquesa); color: var(--blanco); }
+  .etiqueta { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .85rem; background: #e6efe8; }
+  .etiqueta.formal { background: #dbe8f5; color: var(--azul); }
+  .etiqueta.informal { background: #f4ecd6; color: #7a5a12; }
+  .filtros { display: flex; gap: .8rem; flex-wrap: wrap; align-items: end; margin-bottom: 1rem; }
+  .filtros label { margin: 0; }
+  .filtros select, .filtros input { width: auto; }
+  .acciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1rem; }
+  .datos { display: grid; grid-template-columns: 200px 1fr; gap: .4rem 1rem; }
+  .datos dt { font-weight: 600; color: var(--suave); }
+  .datos dd { margin: 0; }
+  @media (max-width: 760px) { .panel { grid-template-columns: 1fr; } .datos { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+{% block contenido %}
+<div class="panel">
+  <nav class="panel-menu" aria-label="Menú del panel">
+    <h2>Panel BioTour</h2>
+    <a href="{% url 'panel:solicitudes' %}" class="{% if seccion == 'solicitudes' %}activo{% endif %}">Solicitudes</a>
+    <a href="/panel/emprendimientos/">Emprendimientos</a>
+    <a href="/panel/membresias/">Membresías e ingresos</a>
+    <a href="/panel/resenas/">Reseñas por revisar</a>
+    <a href="/panel/calidad/">Baja calificación</a>
+    <a href="/panel/contenido/">Contenido del portal</a>
+    <a href="/panel/estadisticas/">Estadísticas</a>
+  </nav>
+  <section>{% block panel %}{% endblock %}</section>
+</div>
+{% endblock %}
