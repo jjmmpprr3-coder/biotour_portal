@@ -5,7 +5,7 @@
   <h1>Iniciar sesión</h1>
   <form method="post" novalidate>
     {% csrf_token %}
-    {% if form.non_field_errors %}<div class="mensaje error">Correo o contraseña incorrectos.</div>{% endif %}
+    {% for e in form.non_field_errors %}<div class="mensaje error">{{ e }}</div>{% endfor %}
     <label for="id_username">Correo</label>
     <input type="email" name="username" id="id_username" autocomplete="email" required value="{{ form.username.value|default:'' }}">
     <label for="id_password">Contraseña</label>
@@ -13,5 +13,6 @@
     <input type="hidden" name="next" value="{{ next }}">
     <button type="submit" class="boton">Ingresar</button>
   </form>
+  <p>¿Aún no tienes cuenta? <a href="{% url 'cuentas:registro' %}">Regístrate como viajero</a></p>
 </section>
 {% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block titulo %}Confirma tu correo{% endblock %}
+{% block contenido %}
+<section class="tarjeta angosta">
+  <h1>Revisa tu correo</h1>
+  <p>Te enviamos un enlace a <strong>{{ email }}</strong> para confirmar tu cuenta. Ábrelo para poder iniciar sesión.</p>
+  <p class="nota">Si no lo ves, revisa la carpeta de spam o correo no deseado.</p>
+</section>
+{% endblock %}
