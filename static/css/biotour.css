@@ -1,0 +1,32 @@
+/* Estilos base de BioTour (colores del prototipo) */
+:root {
+  --verde: #4d6d48; --turquesa: #2b7a83; --azul: #244f7a; --oliva: #6f8a2a;
+  --texto: #1f2a24; --suave: #5b6b62; --fondo: #f6f4ee; --blanco: #ffffff; --borde: #dcd8cc;
+  --error: #b0483a; --exito: #3c7a4a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texto); background: var(--fondo); line-height: 1.5; }
+a { color: var(--turquesa); }
+.barra { display: flex; justify-content: space-between; align-items: center; padding: .8rem 1.5rem; background: var(--verde); }
+.marca { color: var(--blanco); font-weight: 700; font-size: 1.3rem; text-decoration: none; }
+.menu { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.menu a, .menu .usuario, .menu .enlace { color: var(--blanco); text-decoration: none; }
+.en-linea { display: inline; margin: 0; }
+.enlace { background: none; border: 0; cursor: pointer; font: inherit; padding: 0; }
+.contenido { max-width: 1100px; margin: 0 auto; padding: 1.5rem; min-height: 70vh; }
+.pie { text-align: center; color: var(--suave); padding: 1.5rem; border-top: 1px solid var(--borde); }
+.portada { background: var(--turquesa); color: var(--blanco); padding: 3rem 2rem; border-radius: 14px; }
+.portada h1 { margin-top: 0; font-size: 2.2rem; }
+.tarjeta { background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px; padding: 1.5rem; }
+.angosta { max-width: 420px; margin: 2rem auto; }
+label { display: block; margin-top: .8rem; font-weight: 600; }
+input, select, textarea { width: 100%; padding: .6rem; border: 1px solid var(--borde); border-radius: 8px; font: inherit; }
+.boton { display: inline-block; margin-top: 1rem; background: var(--turquesa); color: var(--blanco); border: 0; border-radius: 8px; padding: .7rem 1.2rem; font: inherit; cursor: pointer; text-decoration: none; }
+.boton.secundario { background: var(--azul); }
+.boton.peligro { background: var(--error); }
+.mensajes { max-width: 1100px; margin: 1rem auto 0; padding: 0 1.5rem; }
+.mensaje { padding: .7rem 1rem; border-radius: 8px; margin-bottom: .5rem; background: #e8efe9; }
+.mensaje.error { background: #f6e2de; color: var(--error); }
+.mensaje.success { background: #e2f0e5; color: var(--exito); }
+.nota { color: var(--suave); }
+@media (max-width: 640px) { .barra { flex-direction: column; gap: .5rem; } .portada h1 { font-size: 1.6rem; } }
