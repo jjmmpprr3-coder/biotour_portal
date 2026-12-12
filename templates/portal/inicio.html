@@ -1,8 +1,61 @@
 {% extends 'base.html' %}
 {% block titulo %}Inicio{% endblock %}
+{% block head %}
+<style>
+  .portada { position: relative; overflow: hidden; min-height: 320px; display: flex; flex-direction: column; justify-content: center; }
+  .portada video, .portada .fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+  .portada .velo { position: absolute; inset: 0; background: rgba(20, 40, 30, .45); z-index: 1; }
+  .portada .texto { position: relative; z-index: 2; max-width: 640px; }
+  .bloque { margin-top: 2rem; }
+  .tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+  .tarjeta-mini { background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px; padding: 1rem; text-decoration: none; color: var(--texto); }
+  .tarjeta-mini h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+  .fecha { color: var(--turquesa); font-weight: 600; }
+</style>
+{% endblock %}
 {% block contenido %}
 <section class="portada">
-  <h1>Descubre el Biobío</h1>
-  <p>Alojamientos y actividades de emprendedores locales en Antuco, Alto Biobío, Santa Bárbara, Los Ángeles y Quilleco.</p>
+  {% if video %}
+    <video autoplay muted loop playsinline {% if fotos %}poster="{{ fotos.0.archivo.url }}"{% endif %}><source src="{{ video.archivo.url }}"></video>
+    <div class="velo"></div>
+  {% elif fotos %}
+    <img class="fondo" src="{{ fotos.0.archivo.url }}" alt="{{ fotos.0.titulo|default:'Paisaje del Biobío' }}">
+    <div class="velo"></div>
+  {% endif %}
+  <div class="texto">
+    <h1>Descubre el Biobío</h1>
+    <p>Alojamientos y actividades de emprendedores locales en Antuco, Alto Biobío, Santa Bárbara, Los Ángeles y Quilleco.</p>
+    <a class="boton" href="{% url 'emprendimientos:buscar' %}">Explorar</a>
+  </div>
 </section>
+
+{% if destacados %}
+<section class="bloque">
+  <h2>Destacados</h2>
+  <div class="tarjetas">
+    {% for e in destacados %}
+      <a class="tarjeta-mini" href="{% url 'emprendimientos:ficha' e.pk %}">
+        <h3>{{ e.nombre }}</h3>
+        <p class="nota">{{ e.comuna }} · {{ e.categoria }}</p>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if eventos %}
+<section class="bloque">
+  <h2>Próximos eventos</h2>
+  <div class="tarjetas">
+    {% for ev in eventos %}
+      <div class="tarjeta-mini">
+        <p class="fecha">{{ ev.fecha_inicio|date:"d M" }}{% if ev.fecha_fin and ev.fecha_fin != ev.fecha_inicio %} – {{ ev.fecha_fin|date:"d M" }}{% endif %}</p>
+        <h3>{{ ev.titulo }}</h3>
+        <p class="nota">{{ ev.comuna }}</p>
+        {% if ev.descripcion %}<p>{{ ev.descripcion|truncatewords:25 }}</p>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}
