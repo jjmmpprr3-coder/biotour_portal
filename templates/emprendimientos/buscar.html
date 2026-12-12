@@ -1,31 +1,65 @@
-"""
-Búsqueda pública de emprendimientos (HU-01).
+{% extends 'base.html' %}
+{% block titulo %}Explorar{% endblock %}
+{% block head %}
+<style>
+  .buscador { display: grid; grid-template-columns: 260px 1fr; gap: 1.5rem; }
+  .filtros-lateral label { margin-top: .8rem; display: block; font-weight: 600; }
+  .filtros-lateral .opciones label { font-weight: 400; margin-top: .3rem; }
+  .filtros-lateral .opciones input, .filtros-lateral .casilla input { width: auto; }
+  .resultados { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+  .ficha-mini { background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px; overflow: hidden;
+                text-decoration: none; color: var(--texto); display: flex; flex-direction: column; }
+  .ficha-mini img, .ficha-mini .sin-foto { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: #e6efe8; }
+  .ficha-mini .sin-foto { display: flex; align-items: center; justify-content: center; color: var(--suave); }
+  .ficha-mini .cuerpo { padding: .8rem 1rem 1rem; }
+  .ficha-mini h2 { font-size: 1.05rem; margin: 0 0 .3rem; }
+  .etiqueta { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .8rem; background: #e6efe8; margin-right: .3rem; }
+  .etiqueta.formal { background: #dbe8f5; color: var(--azul); }
+  .etiqueta.informal { background: #f4ecd6; color: #7a5a12; }
+  .paginacion { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; }
+  @media (max-width: 760px) { .buscador { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+{% block contenido %}
+<h1>Explora el Biobío</h1>
+<div class="buscador">
+  <form method="get" class="tarjeta filtros-lateral" aria-label="Filtros de búsqueda">
+    <label for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>{{ form.q }}
+    <label for="{{ form.comuna.id_for_label }}">{{ form.comuna.label }}</label>{{ form.comuna }}
+    <label for="{{ form.categoria.id_for_label }}">{{ form.categoria.label }}</label>{{ form.categoria }}
+    <label>{{ form.intereses.label }}</label>
+    <div class="opciones">{% for opcion in form.intereses %}<label>{{ opcion.tag }} {{ opcion.choice_label }}</label>{% endfor %}</div>
+    <label class="casilla" style="font-weight:400">{{ form.reserva_en_linea }} {{ form.reserva_en_linea.label }}</label>
+    <button type="submit" class="boton">Buscar</button>
+    {% if request.GET %}<p><a href="{% url 'emprendimientos:buscar' %}">Limpiar filtros</a></p>{% endif %}
+  </form>
 
-Solo aparecen los emprendimientos PUBLICADOS. Un emprendimiento oculto o dado de baja
-(por ejemplo, por membresía vencida) no se muestra. Los filtros se combinan entre sí;
-con varios intereses aparecen los que tienen al menos uno de ellos, ordenados por coincidencias.
-"""
-from django.db.models import Count, Q
-
-from .models import EstadoEmprendimiento, Emprendimiento
-
-POR_PAGINA = 12
-
-
-def buscar(q='', comuna=None, categoria=None, intereses=None, modalidad=None):
-    resultado = (Emprendimiento.objects.filter(estado=EstadoEmprendimiento.PUBLICADO)
-                 .select_related('comuna', 'categoria'))
-    if q:
-        resultado = resultado.filter(Q(nombre__icontains=q) | Q(descripcion__icontains=q) |
-                                     Q(sector__icontains=q))
-    if comuna:
-        resultado = resultado.filter(comuna=comuna)
-    if categoria:
-        resultado = resultado.filter(categoria=categoria)
-    if modalidad:
-        resultado = resultado.filter(tipo_formalizacion=modalidad)
-    if intereses:
-        resultado = (resultado.filter(intereses__in=intereses)
-                     .annotate(coincidencias=Count('intereses', filter=Q(intereses__in=intereses), distinct=True))
-                     .order_by('-coincidencias', '-destacado', 'nombre'))
-    return resultado.distinct()
+  <section>
+    <p>{{ total }} resultado{{ total|pluralize }}</p>
+    <div class="resultados">
+      {% for e in pagina %}
+        <a class="ficha-mini" href="/emprendimientos/{{ e.pk }}/">
+          {% with foto=e.portada %}
+            {% if foto %}<img src="{{ foto.url_publica }}" alt="{{ e.nombre }}" loading="lazy">{% else %}<div class="sin-foto">Sin foto</div>{% endif %}
+          {% endwith %}
+          <div class="cuerpo">
+            <h2>{{ e.nombre }}</h2>
+            <p class="nota">{{ e.comuna }} · {{ e.categoria }}</p>
+            {% if e.es_formal %}<span class="etiqueta formal">Reserva en línea</span>{% else %}<span class="etiqueta informal">Contacto por WhatsApp</span>{% endif %}
+            {% if e.calificacion_promedio %}<span class="etiqueta">★ {{ e.calificacion_promedio }}</span>{% endif %}
+          </div>
+        </a>
+      {% empty %}
+        <p>No encontramos emprendimientos con esos filtros. Prueba con otra comuna o quita algún interés.</p>
+      {% endfor %}
+    </div>
+    {% if pagina.has_other_pages %}
+    <nav class="paginacion" aria-label="Páginas">
+      {% if pagina.has_previous %}<a href="?{{ parametros }}{% if parametros %}&{% endif %}pagina={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}
+      <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+      {% if pagina.has_next %}<a href="?{{ parametros }}{% if parametros %}&{% endif %}pagina={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+    </nav>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
