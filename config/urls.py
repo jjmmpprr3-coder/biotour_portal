@@ -10,6 +10,8 @@ urlpatterns = [
     path('afiliate/', include('apps.afiliacion.urls')),
     path('emprendimientos/', include('apps.emprendimientos.urls')),
     path('membresias/', include('apps.membresias.urls')),
+    # Gestión de emprendedores (T19); va antes de 'panel/' para que Django la encuentre primero.
+    path('panel/emprendimientos/', include('apps.membresias.urls_gestion')),
     path('panel/', include('apps.panel.urls')),
     path('api/v1/', include('apps.api.urls')),
     path('admin-django/', admin.site.urls),
