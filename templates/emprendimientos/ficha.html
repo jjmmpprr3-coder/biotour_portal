@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ e.nombre }}{% endblock %}
+{% block head %}
+<style>
+  .ficha { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; align-items: start; }
+  .galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .6rem; }
+  .galeria img, .galeria video { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; background: #e6efe8; }
+  .galeria .principal { grid-column: 1 / -1; aspect-ratio: 16/9; }
+  .sin-foto { aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; background: #e6efe8; border-radius: 10px; color: var(--suave); }
+  .etiqueta { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .85rem; background: #e6efe8; margin: 0 .3rem .3rem 0; }
+  .etiqueta.formal { background: #dbe8f5; color: var(--azul); }
+  .etiqueta.informal { background: #f4ecd6; color: #7a5a12; }
+  .boton.whatsapp { background: #1f8f4e; }
+  .tramos { padding-left: 1.2rem; }
+  @media (max-width: 760px) { .ficha { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+{% block contenido %}
+<p><a href="{% url 'emprendimientos:buscar' %}">← Volver a explorar</a></p>
+<div class="ficha">
+  <article>
+    <h1>{{ e.nombre }}</h1>
+    <p class="nota">{{ e.comuna }}{% if e.sector %} · {{ e.sector }}{% endif %} · {{ e.categoria }}</p>
+    <p>
+      {% if e.es_formal %}<span class="etiqueta formal">Reserva en línea</span>{% else %}<span class="etiqueta informal">Contacto por WhatsApp</span>{% endif %}
+      {% if e.calificacion_promedio %}<span class="etiqueta">★ {{ e.calificacion_promedio }} ({{ e.total_resenas }} reseña{{ e.total_resenas|pluralize }})</span>{% endif %}
+    </p>
+
+    <div class="galeria">
+      {% for f in fotos %}
+        <img src="{{ f.url_publica }}" alt="Foto de {{ e.nombre }}" loading="lazy" {% if forloop.first %}class="principal"{% endif %}>
+      {% empty %}
+        <div class="sin-foto principal">Pronto agregaremos fotos de este lugar</div>
+      {% endfor %}
+      {% for v in videos %}
+        <video src="{{ v.url_publica }}" controls preload="metadata"></video>
+      {% endfor %}
+    </div>
+
+    <h2>Sobre este lugar</h2>
+    <p>{{ e.descripcion|linebreaksbr }}</p>
+
+    {% if intereses %}
+      <h2>Ideal para</h2>
+      <p>{% for i in intereses %}<span class="etiqueta">{{ i }}</span>{% endfor %}</p>
+    {% endif %}
+  </article>
+
+  <aside class="tarjeta">
+    {% if e.es_formal %}
+      <h2>Reserva</h2>
+      {% if enlace_reserva %}
+        <a class="boton" href="{{ enlace_reserva }}">Ver disponibilidad y reservar</a>
+      {% else %}
+        <p class="nota">Las reservas se gestionan en el módulo de Reservas de BioTour.</p>
+      {% endif %}
+      {% if politica %}
+        <h3>Política de cancelación: {{ politica }}</h3>
+        <ul class="tramos">
+          {% for t in tramos %}
+            <li>{% if t.horas_antes %}Con {{ t.horas_antes }} horas o más de anticipación{% else %}Con menos anticipación{% endif %}: {{ t.porcentaje_reembolso }} % de reembolso</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% else %}
+      <h2>Contacto</h2>
+      <p>Escríbele directamente al emprendedor para consultar disponibilidad.</p>
+      {% if enlace_whatsapp %}<a class="boton whatsapp" href="{{ enlace_whatsapp }}" target="_blank" rel="noopener">Escribir por WhatsApp</a>{% endif %}
+      <p class="nota">Este emprendimiento aún no ofrece reservas ni pago en línea.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
