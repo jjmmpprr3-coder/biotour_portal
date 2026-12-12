@@ -1,8 +1,9 @@
-"""Vistas públicas de emprendimientos: buscador con filtros."""
+"""Vistas públicas de emprendimientos: buscador con filtros y ficha pública."""
 from django.core.paginator import Paginator
 from django.shortcuts import render
 
 from .busqueda import POR_PAGINA, buscar
+from .ficha import obtener_ficha
 from .forms import FiltroBusquedaForm
 
 
@@ -18,3 +19,7 @@ def buscador(request):
         'form': formulario, 'pagina': pagina, 'total': pagina.paginator.count,
         'parametros': parametros.urlencode(),
     })
+
+
+def ficha(request, pk):
+    return render(request, 'emprendimientos/ficha.html', obtener_ficha(pk))
