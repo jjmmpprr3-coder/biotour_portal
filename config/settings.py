@@ -162,7 +162,9 @@ if USE_OBJECT_STORAGE:
             'custom_domain': os.getenv('OBJECT_STORAGE_PUBLIC_DOMAIN') or None,
             'file_overwrite': False,
             'default_acl': None,
-            'querystring_auth': False,
+            # Bucket privado: el portal muestra cada archivo con un enlace firmado que vence en 1 hora.
+            'querystring_auth': env_bool('OBJECT_STORAGE_PRIVADO', True),
+            'querystring_expire': 3600,
         },
     }
 
