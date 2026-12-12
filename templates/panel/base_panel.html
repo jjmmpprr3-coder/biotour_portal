@@ -32,7 +32,7 @@
     <a href="/panel/resenas/">Reseñas por revisar</a>
     <a href="/panel/calidad/">Baja calificación</a>
     <a href="/panel/contenido/">Contenido del portal</a>
-    <a href="/panel/estadisticas/">Estadísticas</a>
+    <a href="/panel/estadisticas/" class="{% if seccion == 'estadisticas' %}activo{% endif %}">Estadísticas</a>
   </nav>
   <section>{% block panel %}{% endblock %}</section>
 </div>

@@ -1,6 +1,11 @@
-"""Rutas del módulo Estadísticas."""
-from django.urls import path  # noqa: F401
+"""Rutas del módulo Estadísticas (dentro del panel de BioTour: /panel/estadisticas/)."""
+from django.urls import path
+
+from . import views
 
 app_name = 'estadisticas'
 
-urlpatterns = []
+urlpatterns = [
+    path('', views.panel_estadisticas, name='panel'),
+]
+

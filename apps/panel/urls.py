@@ -1,5 +1,5 @@
 """Rutas del panel de BioTour."""
-from django.urls import path
+from django.urls import include, path
 
 from . import views
 
@@ -10,4 +10,6 @@ urlpatterns = [
     path('solicitudes/', views.solicitudes, name='solicitudes'),
     path('solicitudes/<int:pk>/', views.solicitud_detalle, name='solicitud'),
     path('solicitudes/<int:pk>/resolver/', views.solicitud_resolver, name='solicitud_resolver'),
+    # Estadísticas de visitas, búsquedas y solicitudes (T13).
+    path('estadisticas/', include('apps.estadisticas.urls')),
 ]
