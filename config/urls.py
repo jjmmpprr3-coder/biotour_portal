@@ -14,6 +14,8 @@ urlpatterns = [
     path('panel/emprendimientos/', include('apps.membresias.urls_gestion')),
     # Contenido del portal (T12).
     path('panel/contenido/', include('apps.contenido.urls')),
+    # Calidad: reseñas por revisar, baja calificación y entrada de reseñas desde Reservas (T20 y T21).
+    path('', include('apps.calidad.urls')),
     path('panel/', include('apps.panel.urls')),
     path('api/v1/', include('apps.api.urls')),
     path('admin-django/', admin.site.urls),

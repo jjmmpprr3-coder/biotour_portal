@@ -26,6 +26,8 @@ def obtener_ficha(pk):
         'tramos': [],
         'enlace_reserva': None,
         'enlace_whatsapp': None,
+        # Solo las reseñas publicadas por BioTour (T20).
+        'resenas': list(emprendimiento.resenas.filter(estado='PUBLICADA').order_by('-fecha_moderacion')[:10]),
     }
     if emprendimiento.es_formal and hasattr(emprendimiento, 'formal'):
         politica = emprendimiento.formal.politica

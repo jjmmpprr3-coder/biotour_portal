@@ -44,6 +44,16 @@
       <h2>Ideal para</h2>
       <p>{% for i in intereses %}<span class="etiqueta">{{ i }}</span>{% endfor %}</p>
     {% endif %}
+
+    {% if resenas %}
+      <h2>Opiniones de viajeros</h2>
+      {% for r in resenas %}
+        <div class="tarjeta">
+          <p><strong>{{ r.nombre_viajero }}</strong> · {{ r.calificacion }} ★</p>
+          {% if r.comentario %}<p>{{ r.comentario|linebreaksbr }}</p>{% endif %}
+        </div>
+      {% endfor %}
+    {% endif %}
   </article>
 
   <aside class="tarjeta">
