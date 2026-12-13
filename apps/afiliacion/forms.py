@@ -37,6 +37,8 @@ class SolicitudAfiliacionForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['plan'].queryset = Plan.objects.filter(activo=True)
         self.fields['plan'].empty_label = None
+        # Sin la opción vacía "---------": el emprendedor debe elegir una de las tres situaciones.
+        self.fields['situacion_tributaria'].choices = SituacionTributaria.choices
         self.fields['acepta_terminos'].required = True
         self.fields['acepta_compromiso_calidad'].required = True
 

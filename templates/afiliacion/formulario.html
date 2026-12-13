@@ -26,7 +26,7 @@
         <h2>{{ p.nombre }}</h2>
         <p class="precio">{% if p.precio_mensual %}{{ p.precio_mensual|clp }} <small>al mes</small>{% else %}A convenir{% endif %}</p>
         <p>{{ p.descripcion }}</p>
-        <p class="nota">{{ p.dias_prueba }} días de prueba gratis. Después, pago mensual con Mercado Pago.</p>
+        <p class="nota">{{ p.dias_prueba }} días de prueba gratis. {% if p.precio_mensual %}Después, pago mensual con Mercado Pago.{% else %}Después, el valor se acuerda directamente con BioTour.{% endif %}</p>
       </div>
     {% endfor %}
   </div>
