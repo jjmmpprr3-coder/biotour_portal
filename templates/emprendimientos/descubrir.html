@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load biotour %}
+{% block titulo %}Quiero descubrir{% endblock %}
+{% block head %}
+<style>
+  .descubrir { display: grid; grid-template-columns: 320px 1fr; gap: 1.5rem; align-items: start; }
+  .descubrir label { display: block; font-weight: 600; margin-top: .8rem; }
+  .descubrir .opciones label { font-weight: 400; margin-top: .3rem; }
+  .descubrir .opciones input { width: auto; }
+  .resultados { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+  .ficha-mini { background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px; padding: 1rem; text-decoration: none; color: var(--texto); }
+  .etiqueta { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .8rem; background: #e6efe8; margin: 0 .3rem .3rem 0; }
+  @media (max-width: 760px) { .descubrir { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+{% block contenido %}
+<h1>Quiero descubrir</h1>
+<p>Cuéntanos cómo es tu viaje y te recomendamos lugares del Biobío hechos para ti.</p>
+<div class="descubrir">
+  <form method="get" class="tarjeta" novalidate>
+    <label for="{{ form.personas.id_for_label }}">{{ form.personas.label }}</label>{{ form.personas }}
+    {% for e in form.personas.errors %}<div class="mensaje error">{{ e }}</div>{% endfor %}
+    <label>{{ form.intereses.label }}</label>
+    <div class="opciones">{% for opcion in form.intereses %}<label>{{ opcion.tag }} {{ opcion.choice_label }}</label>{% endfor %}</div>
+    {% for e in form.intereses.errors %}<div class="mensaje error">{{ e }}</div>{% endfor %}
+    <label for="{{ form.presupuesto_max.id_for_label }}">{{ form.presupuesto_max.label }}</label>{{ form.presupuesto_max }}
+    {% for e in form.presupuesto_max.errors %}<div class="mensaje error">{{ e }}</div>{% endfor %}
+    <label for="{{ form.comuna.id_for_label }}">{{ form.comuna.label }}</label>{{ form.comuna }}
+    <button type="submit" class="boton">Ver recomendaciones</button>
+  </form>
+
+  <section>
+    {% if recomendaciones is None %}
+      <p class="nota">Elige al menos un interés para ver tus recomendaciones.</p>
+    {% else %}
+      <h2>Recomendado para {{ form.cleaned_data.personas }} persona{{ form.cleaned_data.personas|pluralize }}</h2>
+      {% if form.cleaned_data.presupuesto_max %}<p class="nota">Tu presupuesto: hasta {{ form.cleaned_data.presupuesto_max|clp }} por noche. El precio exacto para tu grupo lo verás al reservar.</p>{% endif %}
+      <div class="resultados">
+        {% for e in recomendaciones %}
+          <a class="ficha-mini" href="{% url 'emprendimientos:ficha' e.pk %}">
+            <h3>{{ e.nombre }}</h3>
+            <p class="nota">{{ e.comuna }} · {{ e.categoria }}</p>
+            <p>{% for i in e.intereses_en_comun %}<span class="etiqueta">{{ i }}</span>{% endfor %}</p>
+            {% if e.calificacion_promedio %}<p>★ {{ e.calificacion_promedio }}</p>{% endif %}
+          </a>
+        {% empty %}
+          <p>Aún no tenemos lugares que coincidan con esos intereses. Prueba con otros o <a href="{% url 'emprendimientos:buscar' %}">explora todo el catálogo</a>.</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
