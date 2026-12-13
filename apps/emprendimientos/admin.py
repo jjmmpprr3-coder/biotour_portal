@@ -1,7 +1,7 @@
 from django.contrib import admin
 
 from .models import (DocumentoFormalizacion, Emprendimiento, EmprendimientoFormal, EmprendimientoInformal,
-                     MediaEmprendimiento)
+                     EmprendimientoInteres, MediaEmprendimiento)
 
 
 class FormalInline(admin.StackedInline):
@@ -13,6 +13,14 @@ class FormalInline(admin.StackedInline):
 class InformalInline(admin.StackedInline):
     model = EmprendimientoInformal
     extra = 0
+
+
+class InteresInline(admin.TabularInline):
+    """Intereses del emprendimiento (Naturaleza, Aventura...): los usa "Quiero descubrir" para recomendar."""
+    model = EmprendimientoInteres
+    extra = 1
+    verbose_name = 'interés'
+    verbose_name_plural = 'intereses'
 
 
 class MediaInline(admin.TabularInline):
@@ -30,4 +38,4 @@ class EmprendimientoAdmin(admin.ModelAdmin):
     list_display = ('nombre', 'tipo_formalizacion', 'comuna', 'categoria', 'estado', 'calificacion_promedio')
     list_filter = ('tipo_formalizacion', 'estado', 'comuna', 'categoria', 'destacado')
     search_fields = ('nombre',)
-    inlines = [FormalInline, InformalInline, MediaInline, DocumentoInline]
+    inlines = [FormalInline, InformalInline, InteresInline, MediaInline, DocumentoInline]
