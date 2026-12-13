@@ -15,6 +15,7 @@ from django.utils import timezone
 
 from apps.emprendimientos.models import Emprendimiento
 
+from .alertas import revisar_calificacion
 from .models import EstadoResena, Resena
 
 
@@ -46,6 +47,7 @@ def recalcular_calificacion(emprendimiento):
                                             if promedio is not None else None)
     emprendimiento.total_resenas = datos['total']
     emprendimiento.save(update_fields=['calificacion_promedio', 'total_resenas'])
+    revisar_calificacion(emprendimiento)
 
 
 def _moderar(resena, admin):
