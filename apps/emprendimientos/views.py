@@ -2,6 +2,8 @@
 from django.core.paginator import Paginator
 from django.shortcuts import render
 
+from apps.estadisticas.servicios import registrar_busqueda, registrar_visita
+
 from .busqueda import POR_PAGINA, buscar
 from .descubrir import recomendar
 from .ficha import obtener_ficha
@@ -17,6 +19,10 @@ def buscador(request):
     # Conserva los filtros al cambiar de página
     parametros = request.GET.copy()
     parametros.pop('pagina', None)
+    # Estadísticas (T13): cada búsqueda con filtros se guarda de forma anónima; cambiar de página no cuenta.
+    if request.GET and 'pagina' not in request.GET and formulario.is_valid():
+        registrar_busqueda(pagina.paginator.count, comuna=filtros.get('comuna'), categoria=filtros.get('categoria'),
+                           intereses=[i.nombre for i in filtros.get('intereses', [])])
     return render(request, 'emprendimientos/buscar.html', {
         'form': formulario, 'pagina': pagina, 'total': pagina.paginator.count,
         'parametros': parametros.urlencode(),
@@ -24,7 +30,10 @@ def buscador(request):
 
 
 def ficha(request, pk):
-    return render(request, 'emprendimientos/ficha.html', obtener_ficha(pk))
+    datos = obtener_ficha(pk)
+    # Estadísticas (T13): visita anónima a la ficha, con su comuna y el idioma del visitante.
+    registrar_visita(datos['e'], comuna=datos['e'].comuna, idioma=getattr(request, 'LANGUAGE_CODE', None))
+    return render(request, 'emprendimientos/ficha.html', datos)
 
 
 def descubrir(request):
