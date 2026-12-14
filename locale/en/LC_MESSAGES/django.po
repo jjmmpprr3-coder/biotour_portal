@@ -444,3 +444,15 @@ msgstr "Featured"
 #: templates/portal/inicio.html:49
 msgid "Próximos eventos"
 msgstr "Upcoming events"
+
+#: templates/base.html
+msgid "Menú"
+msgstr "Menu"
+
+#: templates/base.html
+msgid "Para viajeros"
+msgstr "For travelers"
+
+#: templates/base.html
+msgid "Para emprendedores"
+msgstr "For local businesses"

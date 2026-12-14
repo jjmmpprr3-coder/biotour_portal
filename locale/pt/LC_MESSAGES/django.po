@@ -447,3 +447,15 @@ msgstr "Destaques"
 #: templates/portal/inicio.html:49
 msgid "Próximos eventos"
 msgstr "Próximos eventos"
+
+#: templates/base.html
+msgid "Menú"
+msgstr "Menu"
+
+#: templates/base.html
+msgid "Para viajeros"
+msgstr "Para viajantes"
+
+#: templates/base.html
+msgid "Para emprendedores"
+msgstr "Para empreendedores"
