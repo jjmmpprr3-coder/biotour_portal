@@ -7,3 +7,6 @@ class CuentasConfig(AppConfig):
     name = 'apps.cuentas'
     label = 'cuentas'
     verbose_name = 'Cuentas de usuario'
+
+    def ready(self):
+        from . import senales  # noqa: F401  (registra el mensaje de bienvenida al ingresar)

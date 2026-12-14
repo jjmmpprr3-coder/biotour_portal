@@ -1,5 +1,6 @@
 """Formularios de cuentas: registro del viajero e inicio de sesión."""
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from django.contrib.auth import password_validation
 from django.contrib.auth.forms import AuthenticationForm
 from django.utils import timezone
@@ -10,26 +11,26 @@ IDIOMAS = [('es', 'Español'), ('en', 'English'), ('pt', 'Português')]
 
 
 class RegistroViajeroForm(forms.Form):
-    nombre = forms.CharField(label='Nombre', max_length=100)
-    email = forms.EmailField(label='Correo', max_length=150)
-    password1 = forms.CharField(label='Contraseña', widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}),
-                                help_text='Mínimo 8 caracteres; no puede ser solo números ni muy común.')
-    password2 = forms.CharField(label='Repite la contraseña',
+    nombre = forms.CharField(label=_('Nombre'), max_length=100)
+    email = forms.EmailField(label=_('Correo'), max_length=150)
+    password1 = forms.CharField(label=_('Contraseña'), widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}),
+                                help_text=_('Mínimo 8 caracteres; no puede ser solo números ni muy común.'))
+    password2 = forms.CharField(label=_('Repite la contraseña'),
                                 widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}))
-    idioma_preferido = forms.ChoiceField(label='Idioma', choices=IDIOMAS, initial='es')
-    acepta_terminos = forms.BooleanField(label='Acepto los términos y condiciones y la política de privacidad')
+    idioma_preferido = forms.ChoiceField(label=_('Idioma'), choices=IDIOMAS, initial='es')
+    acepta_terminos = forms.BooleanField(label=_('Acepto los términos y condiciones y la política de privacidad'))
 
     def clean_email(self):
         email = self.cleaned_data['email'].strip().lower()
         if Usuario.objects.filter(email=email).exists():
-            raise forms.ValidationError('Ya existe una cuenta con este correo. Inicia sesión.')
+            raise forms.ValidationError(_('Ya existe una cuenta con este correo. Inicia sesión.'))
         return email
 
     def clean(self):
         datos = super().clean()
         p1, p2 = datos.get('password1'), datos.get('password2')
         if p1 and p2 and p1 != p2:
-            self.add_error('password2', 'Las contraseñas no coinciden.')
+            self.add_error('password2', _('Las contraseñas no coinciden.'))
         if p1:
             usuario_temporal = Usuario(email=datos.get('email', ''), nombre=datos.get('nombre', ''))
             try:
@@ -50,7 +51,7 @@ class IngresoForm(AuthenticationForm):
     """Inicio de sesión: el viajero debe haber confirmado su correo."""
     error_messages = {
         **AuthenticationForm.error_messages,
-        'correo_no_verificado': 'Debes confirmar tu correo antes de ingresar. Revisa tu bandeja de entrada.',
+        'correo_no_verificado': _('Debes confirmar tu correo antes de ingresar. Revisa tu bandeja de entrada.'),
     }
 
     def confirm_login_allowed(self, user):

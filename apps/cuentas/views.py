@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
+from django.utils.translation import gettext as _
 
 from .forms import RegistroViajeroForm
 from .models import Usuario
@@ -29,5 +30,5 @@ def verificar_correo(request, uidb64, token):
         return render(request, 'cuentas/correo_verificado.html', {'valido': False}, status=410)
     usuario.correo_verificado = True
     usuario.save(update_fields=['correo_verificado'])
-    messages.success(request, '¡Listo! Tu correo quedó confirmado. Ya puedes iniciar sesión.')
+    messages.success(request, _('¡Listo! Tu correo quedó confirmado. Ya puedes iniciar sesión.'))
     return render(request, 'cuentas/correo_verificado.html', {'valido': True})
