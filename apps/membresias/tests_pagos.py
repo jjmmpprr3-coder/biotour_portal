@@ -115,6 +115,13 @@ class MembresiasTests(TestCase):
         self.assertContains(respuesta, '$24.990')
         self.assertContains(respuesta, 'no se muestran aquí')
 
+    def test_panel_suma_el_pago_en_los_ingresos_de_este_mes(self):
+        self.pagar_y_responder('aprobar')
+        self.client.force_login(self.admin)
+        respuesta = self.client.get(reverse('membresias:panel'))
+        self.assertEqual(respuesta.context['ingresos_mes'], 24990)
+        self.assertEqual(respuesta.context['ingresos_total'], 24990)
+
     def test_emprendedor_no_entra_al_panel_de_ingresos(self):
         self.assertEqual(self.client.get(reverse('membresias:panel')).status_code, 403)
 

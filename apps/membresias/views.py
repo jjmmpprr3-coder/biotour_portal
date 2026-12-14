@@ -1,5 +1,5 @@
 """Membresías: "Mi membresía" para el emprendedor, pago, y panel de ingresos para BioTour."""
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -82,6 +82,9 @@ def panel(request):
     servicios.actualizar_vencimientos()
     hoy = timezone.localdate()
     inicio_mes = hoy.replace(day=1)
+    # Se compara con fecha y hora (no con __date) porque MySQL/MariaDB sin tablas de zonas horarias
+    # devuelve NULL al convertir la hora y el ingreso del mes quedaba en $0.
+    desde_inicio_mes = timezone.make_aware(datetime.combine(inicio_mes, time.min))
     aprobados = PagoMembresia.objects.filter(estado=EstadoPago.APROBADO)
     activas = Suscripcion.objects.filter(estado=EstadoSuscripcion.ACTIVA).select_related('plan')
     por_estado = {e: 0 for e in EstadoSuscripcion.values}
@@ -89,7 +92,7 @@ def panel(request):
         por_estado[fila['estado']] = fila['total']
     return render(request, 'panel/membresias.html', {
         'seccion': 'membresias',
-        'ingresos_mes': aprobados.filter(fecha_pago__date__gte=inicio_mes).aggregate(t=Sum('monto'))['t'] or 0,
+        'ingresos_mes': aprobados.filter(fecha_pago__gte=desde_inicio_mes).aggregate(t=Sum('monto'))['t'] or 0,
         'ingresos_total': aprobados.aggregate(t=Sum('monto'))['t'] or 0,
         'ingreso_mensual_recurrente': sum(s.monto_mensual or 0 for s in activas),
         'por_estado': [(EstadoSuscripcion(e).label, t) for e, t in por_estado.items()],
