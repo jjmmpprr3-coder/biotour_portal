@@ -7,9 +7,12 @@
   <title>{% block titulo %}BioTour{% endblock %} · Biobío</title>
   <link rel="stylesheet" href="{% static 'css/biotour.css' %}">
   <style>
-    .selector-idioma { display: inline-flex; gap: .3rem; align-items: center; }
+    .selector-idioma { display: inline-flex; gap: .25rem; align-items: center; background: rgba(255,255,255,.14); border-radius: 10px; padding: .2rem .3rem; }
     .oculto-visual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    .selector-idioma select { width: auto; padding: .2rem .4rem; font-size: .9rem; }
+    .selector-idioma button { display: flex; align-items: center; padding: .2rem .3rem; border: 0; border-radius: 7px; background: transparent; cursor: pointer; opacity: .55; transition: opacity .2s; }
+    .selector-idioma button:hover, .selector-idioma button:focus-visible { opacity: .9; }
+    .selector-idioma button.activo { opacity: 1; background: rgba(255,255,255,.95); }
+    .selector-idioma svg { display: block; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
   </style>
   {% block head %}{% endblock %}
 </head>
@@ -33,16 +36,17 @@
         <a href="{% url 'cuentas:login' %}">{% translate "Iniciar sesión" %}</a>
       {% endif %}
       {% endblock %}
-      <form action="{% url 'set_language' %}" method="post" class="en-linea selector-idioma">{% csrf_token %}
+      <form action="{% url 'set_language' %}" method="post" class="en-linea selector-idioma" aria-label="{% translate 'Idioma' %}">{% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <label for="idioma" class="oculto-visual">{% translate "Idioma" %}</label>
-        <select name="language" id="idioma" onchange="this.form.submit()" aria-label="{% translate 'Idioma' %}">
-          {% get_available_languages as IDIOMAS %}{% get_language_info_list for IDIOMAS as INFO_IDIOMAS %}
-          {% for idioma in INFO_IDIOMAS %}
-            <option value="{{ idioma.code }}" {% if idioma.code == IDIOMA_ACTUAL %}selected{% endif %}>{{ idioma.code|upper }} · {{ idioma.name_local|capfirst }}</option>
-          {% endfor %}
-        </select>
-        <noscript><button type="submit" class="enlace">{% translate "Cambiar" %}</button></noscript>
+        {% get_available_languages as IDIOMAS %}{% get_language_info_list for IDIOMAS as INFO_IDIOMAS %}
+        {% for idioma in INFO_IDIOMAS %}
+          <button type="submit" name="language" value="{{ idioma.code }}" class="bandera-{{ idioma.code }}{% if idioma.code == IDIOMA_ACTUAL %} activo{% endif %}" title="{{ idioma.name_local|capfirst }}" aria-label="{{ idioma.name_local|capfirst }}"{% if idioma.code == IDIOMA_ACTUAL %} aria-current="true"{% endif %}>
+            {% if idioma.code == 'es' %}<svg viewBox="0 0 30 20" width="26" height="17" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="10" width="30" height="10" fill="#d52b1e"/><rect width="10" height="10" fill="#0039a6"/><polygon points="5,2.2 5.9,4.8 8.6,4.8 6.4,6.4 7.2,9 5,7.4 2.8,9 3.6,6.4 1.4,4.8 4.1,4.8" fill="#fff"/></svg>
+            {% elif idioma.code == 'en' %}<svg viewBox="0 0 30 20" width="26" height="17" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="0" width="30" height="1.54" fill="#b22234"/><rect y="3.08" width="30" height="1.54" fill="#b22234"/><rect y="6.15" width="30" height="1.54" fill="#b22234"/><rect y="9.23" width="30" height="1.54" fill="#b22234"/><rect y="12.31" width="30" height="1.54" fill="#b22234"/><rect y="15.38" width="30" height="1.54" fill="#b22234"/><rect y="18.46" width="30" height="1.54" fill="#b22234"/><rect width="13" height="10.8" fill="#3c3b6e"/><g fill="#fff"><circle cx="2" cy="2" r=".6"/><circle cx="5" cy="2" r=".6"/><circle cx="8" cy="2" r=".6"/><circle cx="11" cy="2" r=".6"/><circle cx="3.5" cy="4.2" r=".6"/><circle cx="6.5" cy="4.2" r=".6"/><circle cx="9.5" cy="4.2" r=".6"/><circle cx="2" cy="6.4" r=".6"/><circle cx="5" cy="6.4" r=".6"/><circle cx="8" cy="6.4" r=".6"/><circle cx="11" cy="6.4" r=".6"/><circle cx="3.5" cy="8.6" r=".6"/><circle cx="6.5" cy="8.6" r=".6"/><circle cx="9.5" cy="8.6" r=".6"/></g></svg>
+            {% elif idioma.code == 'pt' %}<svg viewBox="0 0 30 20" width="26" height="17" aria-hidden="true"><rect width="30" height="20" fill="#009c3b"/><polygon points="15,2.5 27,10 15,17.5 3,10" fill="#ffdf00"/><circle cx="15" cy="10" r="4.6" fill="#002776"/><path d="M10.6 9.2 Q15 7.6 19.4 10.4" stroke="#fff" stroke-width=".8" fill="none"/></svg>
+            {% else %}{{ idioma.code|upper }}{% endif %}
+          </button>
+        {% endfor %}
       </form>
     </nav>
   </header>

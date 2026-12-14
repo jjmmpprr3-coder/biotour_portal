@@ -17,8 +17,16 @@ class IdiomasPortalTests(TestCase):
 
     def test_selector_muestra_los_tres_idiomas(self):
         respuesta = self.client.get(reverse('portal:inicio'))
-        for texto in ('ES · Español', 'EN · English', 'PT · Português'):
-            self.assertContains(respuesta, texto)
+        for codigo, nombre in (('es', 'Español'), ('en', 'English'), ('pt', 'Português')):
+            self.assertContains(respuesta, f'value="{codigo}"')
+            self.assertContains(respuesta, f'aria-label="{nombre}"')
+            self.assertContains(respuesta, f'bandera-{codigo}')
+
+    def test_bandera_del_idioma_actual_queda_marcada(self):
+        self.cambiar_idioma('pt')
+        pagina = self.client.get(reverse('portal:inicio'))
+        self.assertContains(pagina, 'class="bandera-pt activo"')
+        self.assertNotContains(pagina, 'class="bandera-es activo"')
 
     def test_cambiar_a_ingles(self):
         respuesta = self.cambiar_idioma('en')
