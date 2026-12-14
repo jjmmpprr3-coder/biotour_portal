@@ -28,12 +28,12 @@ class AlertaBajaCalificacionTests(TestCase):
         self.e.refresh_from_db()
 
     def test_con_pocas_resenas_no_hay_alerta(self):
-        self.resena(1)
-        self.resena(1)
+        for _ in range(4):  # 4 reseñas bajas: todavía no llega al mínimo de 5 (CC-12)
+            self.resena(1)
         self.assertFalse(SeguimientoCalidad.objects.exists())
 
     def test_promedio_bajo_abre_seguimiento_de_30_dias(self):
-        for nota in (2, 2, 3):
+        for nota in (2, 2, 3, 2, 2):
             self.resena(nota)
         s = SeguimientoCalidad.objects.get()
         self.assertEqual(s.estado, 'EN_SEGUIMIENTO')
@@ -41,26 +41,26 @@ class AlertaBajaCalificacionTests(TestCase):
 
     def test_avisa_a_biotour_y_al_emprendedor(self):
         with self.captureOnCommitCallbacks(execute=True):
-            for nota in (1, 2, 2):
+            for nota in (1, 2, 2, 1, 2):
                 self.resena(nota)
         destinos = mail.outbox[-1].to
         self.assertIn('admin@biotour.cl', destinos)
         self.assertIn('r@correo.cl', destinos)
 
     def test_no_abre_dos_seguimientos(self):
-        for nota in (1, 1, 1, 1):
+        for nota in (1, 1, 1, 1, 1, 1):
             self.resena(nota)
         self.assertEqual(SeguimientoCalidad.objects.count(), 1)
 
     def test_si_el_promedio_sube_se_recupera(self):
-        for nota in (1, 2, 2):
+        for nota in (1, 2, 2, 1, 2):
             self.resena(nota)
         for _ in range(6):
             self.resena(5)
         self.assertEqual(SeguimientoCalidad.objects.get().estado, 'RECUPERADO')
 
     def test_panel_marcar_recuperado(self):
-        for nota in (1, 2, 2):
+        for nota in (1, 2, 2, 1, 2):
             self.resena(nota)
         s = SeguimientoCalidad.objects.get()
         self.client.force_login(self.admin)
@@ -71,7 +71,7 @@ class AlertaBajaCalificacionTests(TestCase):
         self.assertEqual(s.estado, 'RECUPERADO')
 
     def test_panel_dar_de_baja(self):
-        for nota in (1, 2, 2):
+        for nota in (1, 2, 2, 1, 2):
             self.resena(nota)
         s = SeguimientoCalidad.objects.get()
         self.client.force_login(self.admin)

@@ -19,7 +19,7 @@ from apps.cuentas.models import Rol, Usuario
 from .models import EstadoSeguimiento, SeguimientoCalidad
 
 UMBRAL = Decimal('3.0')
-MIN_RESENAS = 3
+MIN_RESENAS = 5  # CC-12: al menos 5 evaluaciones publicadas
 DIAS_PARA_MEJORAR = 30
 
 
