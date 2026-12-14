@@ -1,0 +1,42 @@
+{% extends 'panel/base_panel.html' %}
+{% load biotour %}
+{% block titulo %}Membresías e ingresos{% endblock %}
+{% block panel %}
+<style>
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1rem 0; }
+  .kpi { background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px; padding: 1rem; }
+  .kpi .valor { font-size: 1.8rem; font-weight: 700; }
+  .kpi .rotulo { color: var(--suave); }
+</style>
+<h1>Membresías e ingresos</h1>
+<p class="nota">Ingresos de BioTour por membresías. Las ventas y reservas de cada emprendedor son privadas y no se muestran aquí.</p>
+
+<div class="kpis">
+  <div class="kpi"><div class="valor">{{ ingresos_mes|clp }}</div><div class="rotulo">Ingresos de este mes</div></div>
+  <div class="kpi"><div class="valor">{{ ingreso_mensual_recurrente|clp }}</div><div class="rotulo">Ingreso mensual recurrente</div></div>
+  <div class="kpi"><div class="valor">{{ ingresos_total|clp }}</div><div class="rotulo">Ingresos acumulados</div></div>
+</div>
+
+<div class="bloques acciones">
+  <section class="tarjeta">
+    <h2>Suscripciones por estado</h2>
+    <table class="tabla"><tbody>{% for nombre, total in por_estado %}<tr><td>{{ nombre }}</td><td>{{ total }}</td></tr>{% endfor %}</tbody></table>
+  </section>
+  <section class="tarjeta">
+    <h2>Pruebas que terminan en 7 días</h2>
+    <ul>{% for s in por_vencer %}<li>{{ s.emprendimiento.nombre }} · {{ s.plan }} · {{ s.fecha_fin_prueba|date:"d-m-Y" }}</li>{% empty %}<li class="nota">Ninguna.</li>{% endfor %}</ul>
+    <h2>Con pago pendiente</h2>
+    <ul>{% for s in vencidas %}<li>{{ s.emprendimiento.nombre }} · {{ s.plan }} · <a href="{% url 'gestion:detalle' s.emprendimiento.pk %}">Gestionar</a></li>{% empty %}<li class="nota">Ninguna.</li>{% endfor %}</ul>
+  </section>
+</div>
+
+<h2>Últimos pagos</h2>
+<table class="tabla">
+  <thead><tr><th>Fecha</th><th>Emprendimiento</th><th>Plan</th><th>Monto</th><th>Pasarela</th><th>Estado</th></tr></thead>
+  <tbody>
+  {% for p in pagos %}
+    <tr><td>{{ p.fecha_pago|date:"d-m-Y H:i" }}</td><td>{{ p.suscripcion.emprendimiento.nombre }}</td><td>{{ p.plan }}</td><td>{{ p.monto|clp }}</td><td>{{ p.pasarela }}</td><td>{{ p.get_estado_display }}</td></tr>
+  {% empty %}<tr><td colspan="6">Aún no hay pagos.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

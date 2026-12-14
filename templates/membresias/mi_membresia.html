@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load biotour %}
+{% block titulo %}Mi membresía{% endblock %}
+{% block contenido %}
+<h1>Mi membresía</h1>
+{% for s in suscripciones %}
+  <section class="tarjeta">
+    <h2>{{ s.emprendimiento.nombre }}</h2>
+    <p><strong>Plan:</strong> {{ s.plan }} · {% if s.monto_mensual %}{{ s.monto_mensual|clp }} al mes{% else %}precio a convenir con BioTour{% endif %}</p>
+    <p><strong>Estado:</strong> {{ s.get_estado_display }}</p>
+    {% if s.estado == 'EN_PRUEBA' %}
+      <p>Tu prueba gratis termina el <strong>{{ s.fecha_fin_prueba|date:"d-m-Y" }}</strong> ({{ s.fecha_fin_prueba|timeuntil:hoy }}). Si pagas ahora, no pierdes los días gratis.</p>
+    {% elif s.estado == 'ACTIVA' %}
+      <p>Próximo vencimiento: <strong>{{ s.proximo_vencimiento|date:"d-m-Y" }}</strong>.</p>
+    {% elif s.estado == 'VENCIDA' %}
+      <div class="mensaje error">Tu membresía está vencida. Paga para que tu emprendimiento siga visible en BioTour.</div>
+    {% endif %}
+    {% if s.estado in pagables and s.monto_mensual %}
+      <form method="post" action="{% url 'membresias:pagar' s.pk %}">
+        {% csrf_token %}
+        <button class="boton" type="submit">Pagar {{ s.monto_mensual|clp }} con Mercado Pago</button>
+      </form>
+    {% endif %}
+  </section>
+{% empty %}
+  <p>Aún no tienes membresías. <a href="{% url 'afiliacion:afiliate' %}">Afíliate a BioTour</a>.</p>
+{% endfor %}
+{% endblock %}

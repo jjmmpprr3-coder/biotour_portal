@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load biotour %}
+{% block titulo %}Pago simulado{% endblock %}
+{% block contenido %}
+<section class="tarjeta angosta">
+  <h1>Pasarela de pago (modo simulado)</h1>
+  <p class="nota">Esta pantalla reemplaza a Mercado Pago en el entorno de pruebas. No se realiza ningún cobro real.</p>
+  <p><strong>Concepto:</strong> Membresía BioTour · {{ pago.plan.nombre }}</p>
+  <p><strong>Monto:</strong> {{ pago.monto|clp }}</p>
+  <p><strong>Transacción:</strong> {{ pago.id_transaccion_pasarela }}</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="boton" type="submit" name="resultado" value="aprobar">Aprobar pago</button>
+    <button class="boton peligro" type="submit" name="resultado" value="rechazar">Rechazar pago</button>
+  </form>
+</section>
+{% endblock %}

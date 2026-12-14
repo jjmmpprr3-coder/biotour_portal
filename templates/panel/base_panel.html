@@ -28,7 +28,7 @@
     <h2>Panel BioTour</h2>
     <a href="{% url 'panel:solicitudes' %}" class="{% if seccion == 'solicitudes' %}activo{% endif %}">Solicitudes</a>
     <a href="/panel/emprendimientos/">Emprendimientos</a>
-    <a href="/panel/membresias/">Membresías e ingresos</a>
+    <a href="/membresias/panel/" class="{% if seccion == 'membresias' %}activo{% endif %}">Membresías e ingresos</a>
     <a href="/panel/resenas/">Reseñas por revisar</a>
     <a href="/panel/calidad/">Baja calificación</a>
     <a href="/panel/contenido/">Contenido del portal</a>
