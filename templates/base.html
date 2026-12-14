@@ -1,10 +1,16 @@
-{% load static %}<!DOCTYPE html>
-<html lang="es">
+{% load static i18n %}<!DOCTYPE html>
+{% get_current_language as IDIOMA_ACTUAL %}
+<html lang="{{ IDIOMA_ACTUAL }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}BioTour{% endblock %} · Biobío</title>
   <link rel="stylesheet" href="{% static 'css/biotour.css' %}">
+  <style>
+    .selector-idioma { display: inline-flex; gap: .3rem; align-items: center; }
+    .oculto-visual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .selector-idioma select { width: auto; padding: .2rem .4rem; font-size: .9rem; }
+  </style>
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -12,20 +18,32 @@
     <a class="marca" href="{% url 'portal:inicio' %}">BioTour</a>
     <nav class="menu">
       {% block menu %}
-      <a href="{% url 'portal:inicio' %}">Inicio</a>
-      <a href="{% url 'emprendimientos:buscar' %}">Explorar</a>
-      <a href="{% url 'emprendimientos:descubrir' %}">Quiero descubrir</a>
-      <a href="{% url 'afiliacion:afiliate' %}">Afíliate</a>
+      <a href="{% url 'portal:inicio' %}">{% translate "Inicio" %}</a>
+      <a href="{% url 'emprendimientos:buscar' %}">{% translate "Explorar" %}</a>
+      <a href="{% url 'emprendimientos:descubrir' %}">{% translate "Quiero descubrir" %}</a>
+      <a href="{% url 'afiliacion:afiliate' %}">{% translate "Afíliate" %}</a>
       {% if user.is_authenticated %}
         {% if user.es_administrador %}<a href="/panel/">Panel BioTour</a>{% endif %}
+        {% if user.es_emprendedor %}<a href="/membresias/mi-membresia/">Mi membresía</a>{% endif %}
         <span class="usuario">{{ user.nombre }}</span>
         <form method="post" action="{% url 'cuentas:logout' %}" class="en-linea">{% csrf_token %}
-          <button type="submit" class="enlace">Salir</button>
+          <button type="submit" class="enlace">{% translate "Salir" %}</button>
         </form>
       {% else %}
-        <a href="{% url 'cuentas:login' %}">Iniciar sesión</a>
+        <a href="{% url 'cuentas:login' %}">{% translate "Iniciar sesión" %}</a>
       {% endif %}
       {% endblock %}
+      <form action="{% url 'set_language' %}" method="post" class="en-linea selector-idioma">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <label for="idioma" class="oculto-visual">{% translate "Idioma" %}</label>
+        <select name="language" id="idioma" onchange="this.form.submit()" aria-label="{% translate 'Idioma' %}">
+          {% get_available_languages as IDIOMAS %}{% get_language_info_list for IDIOMAS as INFO_IDIOMAS %}
+          {% for idioma in INFO_IDIOMAS %}
+            <option value="{{ idioma.code }}" {% if idioma.code == IDIOMA_ACTUAL %}selected{% endif %}>{{ idioma.code|upper }} · {{ idioma.name_local|capfirst }}</option>
+          {% endfor %}
+        </select>
+        <noscript><button type="submit" class="enlace">{% translate "Cambiar" %}</button></noscript>
+      </form>
     </nav>
   </header>
 
@@ -38,7 +56,7 @@
   <main class="contenido">{% block contenido %}{% endblock %}</main>
 
   <footer class="pie">
-    <p>BioTour · Turismo rural y de naturaleza en la Provincia del Biobío</p>
+    <p>{% translate "BioTour · Turismo rural y de naturaleza en la Provincia del Biobío" %}</p>
   </footer>
   {% block scripts %}{% endblock %}
 </body>

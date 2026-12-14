@@ -18,6 +18,8 @@ urlpatterns = [
     path('', include('apps.calidad.urls')),
     path('panel/', include('apps.panel.urls')),
     path('api/v1/', include('apps.api.urls')),
+    # Cambio de idioma del portal: español, inglés y portugués (T15).
+    path('i18n/', include('django.conf.urls.i18n')),
     path('admin-django/', admin.site.urls),
 ]
 

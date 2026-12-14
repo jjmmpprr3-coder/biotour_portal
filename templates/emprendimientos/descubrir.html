@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
+{% load i18n %}
 {% load biotour %}
-{% block titulo %}Quiero descubrir{% endblock %}
+{% block titulo %}{% translate "Quiero descubrir" %}{% endblock %}
 {% block head %}
 <style>
   .descubrir { display: grid; grid-template-columns: 320px 1fr; gap: 1.5rem; align-items: start; }
@@ -14,8 +15,8 @@
 </style>
 {% endblock %}
 {% block contenido %}
-<h1>Quiero descubrir</h1>
-<p>Cuéntanos cómo es tu viaje y te recomendamos lugares del Biobío hechos para ti.</p>
+<h1>{% translate "Quiero descubrir" %}</h1>
+<p>{% translate "Cuéntanos cómo es tu viaje y te recomendamos lugares del Biobío hechos para ti." %}</p>
 <div class="descubrir">
   <form method="get" class="tarjeta" novalidate>
     <label for="{{ form.personas.id_for_label }}">{{ form.personas.label }}</label>{{ form.personas }}
@@ -26,15 +27,15 @@
     <label for="{{ form.presupuesto_max.id_for_label }}">{{ form.presupuesto_max.label }}</label>{{ form.presupuesto_max }}
     {% for e in form.presupuesto_max.errors %}<div class="mensaje error">{{ e }}</div>{% endfor %}
     <label for="{{ form.comuna.id_for_label }}">{{ form.comuna.label }}</label>{{ form.comuna }}
-    <button type="submit" class="boton">Ver recomendaciones</button>
+    <button type="submit" class="boton">{% translate "Ver recomendaciones" %}</button>
   </form>
 
   <section>
     {% if recomendaciones is None %}
-      <p class="nota">Elige al menos un interés para ver tus recomendaciones.</p>
+      <p class="nota">{% translate "Elige al menos un interés para ver tus recomendaciones." %}</p>
     {% else %}
-      <h2>Recomendado para {{ form.cleaned_data.personas }} persona{{ form.cleaned_data.personas|pluralize }}</h2>
-      {% if form.cleaned_data.presupuesto_max %}<p class="nota">Tu presupuesto: hasta {{ form.cleaned_data.presupuesto_max|clp }} por noche. El precio exacto para tu grupo lo verás al reservar.</p>{% endif %}
+      <h2>{% blocktranslate count personas=form.cleaned_data.personas %}Recomendado para {{ personas }} persona{% plural %}Recomendado para {{ personas }} personas{% endblocktranslate %}</h2>
+      {% if form.cleaned_data.presupuesto_max %}<p class="nota">{% blocktranslate with monto=form.cleaned_data.presupuesto_max|clp %}Tu presupuesto: hasta {{ monto }} por noche. El precio exacto para tu grupo lo verás al reservar.{% endblocktranslate %}</p>{% endif %}
       <div class="resultados">
         {% for e in recomendaciones %}
           <a class="ficha-mini" href="{% url 'emprendimientos:ficha' e.pk %}">
@@ -44,7 +45,7 @@
             {% if e.calificacion_promedio %}<p>★ {{ e.calificacion_promedio }}</p>{% endif %}
           </a>
         {% empty %}
-          <p>Aún no tenemos lugares que coincidan con esos intereses. Prueba con otros o <a href="{% url 'emprendimientos:buscar' %}">explora todo el catálogo</a>.</p>
+          {% url 'emprendimientos:buscar' as url_buscar %}<p>{% blocktranslate %}Aún no tenemos lugares que coincidan con esos intereses. Prueba con otros o <a href="{{ url_buscar }}">explora todo el catálogo</a>.{% endblocktranslate %}</p>
         {% endfor %}
       </div>
     {% endif %}

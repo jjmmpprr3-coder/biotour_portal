@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load i18n %}
 {% block titulo %}{{ e.nombre }}{% endblock %}
 {% block head %}
 <style>
@@ -16,37 +17,37 @@
 </style>
 {% endblock %}
 {% block contenido %}
-<p><a href="{% url 'emprendimientos:buscar' %}">← Volver a explorar</a></p>
+<p><a href="{% url 'emprendimientos:buscar' %}">← {% translate "Volver a explorar" %}</a></p>
 <div class="ficha">
   <article>
     <h1>{{ e.nombre }}</h1>
     <p class="nota">{{ e.comuna }}{% if e.sector %} · {{ e.sector }}{% endif %} · {{ e.categoria }}</p>
     <p>
-      {% if e.es_formal %}<span class="etiqueta formal">Reserva en línea</span>{% else %}<span class="etiqueta informal">Contacto por WhatsApp</span>{% endif %}
-      {% if e.calificacion_promedio %}<span class="etiqueta">★ {{ e.calificacion_promedio }} ({{ e.total_resenas }} reseña{{ e.total_resenas|pluralize }})</span>{% endif %}
+      {% if e.es_formal %}<span class="etiqueta formal">{% translate "Reserva en línea" %}</span>{% else %}<span class="etiqueta informal">{% translate "Contacto por WhatsApp" %}</span>{% endif %}
+      {% if e.calificacion_promedio %}<span class="etiqueta">★ {{ e.calificacion_promedio }} ({% blocktranslate count total=e.total_resenas %}{{ total }} reseña{% plural %}{{ total }} reseñas{% endblocktranslate %})</span>{% endif %}
     </p>
 
     <div class="galeria">
       {% for f in fotos %}
-        <img src="{{ f.url_publica }}" alt="Foto de {{ e.nombre }}" loading="lazy" {% if forloop.first %}class="principal"{% endif %}>
+        <img src="{{ f.url_publica }}" alt="{% blocktranslate with nombre=e.nombre %}Foto de {{ nombre }}{% endblocktranslate %}" loading="lazy" {% if forloop.first %}class="principal"{% endif %}>
       {% empty %}
-        <div class="sin-foto principal">Pronto agregaremos fotos de este lugar</div>
+        <div class="sin-foto principal">{% translate "Pronto agregaremos fotos de este lugar" %}</div>
       {% endfor %}
       {% for v in videos %}
         <video src="{{ v.url_publica }}" controls preload="metadata"></video>
       {% endfor %}
     </div>
 
-    <h2>Sobre este lugar</h2>
+    <h2>{% translate "Sobre este lugar" %}</h2>
     <p>{{ e.descripcion|linebreaksbr }}</p>
 
     {% if intereses %}
-      <h2>Ideal para</h2>
+      <h2>{% translate "Ideal para" %}</h2>
       <p>{% for i in intereses %}<span class="etiqueta">{{ i }}</span>{% endfor %}</p>
     {% endif %}
 
     {% if resenas %}
-      <h2>Opiniones de viajeros</h2>
+      <h2>{% translate "Opiniones de viajeros" %}</h2>
       {% for r in resenas %}
         <div class="tarjeta">
           <p><strong>{{ r.nombre_viajero }}</strong> · {{ r.calificacion }} ★</p>
@@ -58,25 +59,25 @@
 
   <aside class="tarjeta">
     {% if e.es_formal %}
-      <h2>Reserva</h2>
+      <h2>{% translate "Reserva" %}</h2>
       {% if enlace_reserva %}
-        <a class="boton" href="{{ enlace_reserva }}">Ver disponibilidad y reservar</a>
+        <a class="boton" href="{{ enlace_reserva }}">{% translate "Ver disponibilidad y reservar" %}</a>
       {% else %}
-        <p class="nota">Las reservas se gestionan en el módulo de Reservas de BioTour.</p>
+        <p class="nota">{% translate "Las reservas se gestionan en el módulo de Reservas de BioTour." %}</p>
       {% endif %}
       {% if politica %}
-        <h3>Política de cancelación: {{ politica }}</h3>
+        <h3>{% blocktranslate %}Política de cancelación: {{ politica }}{% endblocktranslate %}</h3>
         <ul class="tramos">
           {% for t in tramos %}
-            <li>{% if t.horas_antes %}Con {{ t.horas_antes }} horas o más de anticipación{% else %}Con menos anticipación{% endif %}: {{ t.porcentaje_reembolso }} % de reembolso</li>
+            <li>{% if t.horas_antes %}{% blocktranslate with horas=t.horas_antes %}Con {{ horas }} horas o más de anticipación{% endblocktranslate %}{% else %}{% translate "Con menos anticipación" %}{% endif %}: {% blocktranslate with porcentaje=t.porcentaje_reembolso %}{{ porcentaje }} % de reembolso{% endblocktranslate %}</li>
           {% endfor %}
         </ul>
       {% endif %}
     {% else %}
-      <h2>Contacto</h2>
-      <p>Escríbele directamente al emprendedor para consultar disponibilidad.</p>
-      {% if enlace_whatsapp %}<a class="boton whatsapp" href="{{ enlace_whatsapp }}" target="_blank" rel="noopener">Escribir por WhatsApp</a>{% endif %}
-      <p class="nota">Este emprendimiento aún no ofrece reservas ni pago en línea.</p>
+      <h2>{% translate "Contacto" %}</h2>
+      <p>{% translate "Escríbele directamente al emprendedor para consultar disponibilidad." %}</p>
+      {% if enlace_whatsapp %}<a class="boton whatsapp" href="{{ enlace_whatsapp }}" target="_blank" rel="noopener">{% translate "Escribir por WhatsApp" %}</a>{% endif %}
+      <p class="nota">{% translate "Este emprendimiento aún no ofrece reservas ni pago en línea." %}</p>
     {% endif %}
   </aside>
 </div>

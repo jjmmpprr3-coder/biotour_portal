@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
-{% block titulo %}Crear cuenta{% endblock %}
+{% load i18n %}
+{% block titulo %}{% translate "Crear cuenta" %}{% endblock %}
 {% block contenido %}
 <section class="tarjeta angosta">
-  <h1>Crea tu cuenta de viajero</h1>
-  <p>Con tu cuenta podrás guardar tus intereses y reservar alojamientos y actividades.</p>
+  <h1>{% translate "Crea tu cuenta de viajero" %}</h1>
+  <p>{% translate "Con tu cuenta podrás guardar tus intereses y reservar alojamientos y actividades." %}</p>
   <form method="post" novalidate>
     {% csrf_token %}
     {% for campo in form %}
@@ -16,8 +17,8 @@
       {% endif %}
       {% for e in campo.errors %}<div class="mensaje error">{{ e }}</div>{% endfor %}
     {% endfor %}
-    <button type="submit" class="boton">Crear cuenta</button>
+    <button type="submit" class="boton">{% translate "Crear cuenta" %}</button>
   </form>
-  <p>¿Ya tienes cuenta? <a href="{% url 'cuentas:login' %}">Inicia sesión</a></p>
+  <p>{% translate "¿Ya tienes cuenta?" %} <a href="{% url 'cuentas:login' %}">{% translate "Inicia sesión" %}</a></p>
 </section>
 {% endblock %}

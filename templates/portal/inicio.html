@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
-{% block titulo %}Inicio{% endblock %}
+{% load i18n %}
+{% block titulo %}{% translate "Inicio" %}{% endblock %}
 {% block head %}
 <style>
   .portada { position: relative; overflow: hidden; min-height: 320px; display: flex; flex-direction: column; justify-content: center; }
@@ -19,19 +20,19 @@
     <video autoplay muted loop playsinline {% if fotos %}poster="{{ fotos.0.archivo.url }}"{% endif %}><source src="{{ video.archivo.url }}"></video>
     <div class="velo"></div>
   {% elif fotos %}
-    <img class="fondo" src="{{ fotos.0.archivo.url }}" alt="{{ fotos.0.titulo|default:'Paisaje del Biobío' }}">
+    <img class="fondo" src="{{ fotos.0.archivo.url }}" alt="{{ fotos.0.titulo|default:_('Paisaje del Biobío') }}">
     <div class="velo"></div>
   {% endif %}
   <div class="texto">
-    <h1>Descubre el Biobío</h1>
-    <p>Alojamientos y actividades de emprendedores locales en Antuco, Alto Biobío, Santa Bárbara, Los Ángeles y Quilleco.</p>
-    <a class="boton" href="{% url 'emprendimientos:buscar' %}">Explorar</a>
+    <h1>{% translate "Descubre el Biobío" %}</h1>
+    <p>{% translate "Alojamientos y actividades de emprendedores locales en Antuco, Alto Biobío, Santa Bárbara, Los Ángeles y Quilleco." %}</p>
+    <a class="boton" href="{% url 'emprendimientos:buscar' %}">{% translate "Explorar" %}</a>
   </div>
 </section>
 
 {% if destacados %}
 <section class="bloque">
-  <h2>Destacados</h2>
+  <h2>{% translate "Destacados" %}</h2>
   <div class="tarjetas">
     {% for e in destacados %}
       <a class="tarjeta-mini" href="{% url 'emprendimientos:ficha' e.pk %}">
@@ -45,7 +46,7 @@
 
 {% if eventos %}
 <section class="bloque">
-  <h2>Próximos eventos</h2>
+  <h2>{% translate "Próximos eventos" %}</h2>
   <div class="tarjetas">
     {% for ev in eventos %}
       <div class="tarjeta-mini">

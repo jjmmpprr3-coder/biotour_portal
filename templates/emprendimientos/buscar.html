@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
-{% block titulo %}Explorar{% endblock %}
+{% load i18n %}
+{% block titulo %}{% translate "Explorar" %}{% endblock %}
 {% block head %}
 <style>
   .buscador { display: grid; grid-template-columns: 260px 1fr; gap: 1.5rem; }
@@ -21,43 +22,43 @@
 </style>
 {% endblock %}
 {% block contenido %}
-<h1>Explora el Biobío</h1>
+<h1>{% translate "Explora el Biobío" %}</h1>
 <div class="buscador">
-  <form method="get" class="tarjeta filtros-lateral" aria-label="Filtros de búsqueda">
+  <form method="get" class="tarjeta filtros-lateral" aria-label="{% translate 'Filtros de búsqueda' %}">
     <label for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>{{ form.q }}
     <label for="{{ form.comuna.id_for_label }}">{{ form.comuna.label }}</label>{{ form.comuna }}
     <label for="{{ form.categoria.id_for_label }}">{{ form.categoria.label }}</label>{{ form.categoria }}
     <label>{{ form.intereses.label }}</label>
     <div class="opciones">{% for opcion in form.intereses %}<label>{{ opcion.tag }} {{ opcion.choice_label }}</label>{% endfor %}</div>
     <label class="casilla" style="font-weight:400">{{ form.reserva_en_linea }} {{ form.reserva_en_linea.label }}</label>
-    <button type="submit" class="boton">Buscar</button>
-    {% if request.GET %}<p><a href="{% url 'emprendimientos:buscar' %}">Limpiar filtros</a></p>{% endif %}
+    <button type="submit" class="boton">{% translate "Buscar" %}</button>
+    {% if request.GET %}<p><a href="{% url 'emprendimientos:buscar' %}">{% translate "Limpiar filtros" %}</a></p>{% endif %}
   </form>
 
   <section>
-    <p>{{ total }} resultado{{ total|pluralize }}</p>
+    <p>{% blocktranslate count total=total %}{{ total }} resultado{% plural %}{{ total }} resultados{% endblocktranslate %}</p>
     <div class="resultados">
       {% for e in pagina %}
         <a class="ficha-mini" href="/emprendimientos/{{ e.pk }}/">
           {% with foto=e.portada %}
-            {% if foto %}<img src="{{ foto.url_publica }}" alt="{{ e.nombre }}" loading="lazy">{% else %}<div class="sin-foto">Sin foto</div>{% endif %}
+            {% if foto %}<img src="{{ foto.url_publica }}" alt="{{ e.nombre }}" loading="lazy">{% else %}<div class="sin-foto">{% translate "Sin foto" %}</div>{% endif %}
           {% endwith %}
           <div class="cuerpo">
             <h2>{{ e.nombre }}</h2>
             <p class="nota">{{ e.comuna }} · {{ e.categoria }}</p>
-            {% if e.es_formal %}<span class="etiqueta formal">Reserva en línea</span>{% else %}<span class="etiqueta informal">Contacto por WhatsApp</span>{% endif %}
+            {% if e.es_formal %}<span class="etiqueta formal">{% translate "Reserva en línea" %}</span>{% else %}<span class="etiqueta informal">{% translate "Contacto por WhatsApp" %}</span>{% endif %}
             {% if e.calificacion_promedio %}<span class="etiqueta">★ {{ e.calificacion_promedio }}</span>{% endif %}
           </div>
         </a>
       {% empty %}
-        <p>No encontramos emprendimientos con esos filtros. Prueba con otra comuna o quita algún interés.</p>
+        <p>{% translate "No encontramos emprendimientos con esos filtros. Prueba con otra comuna o quita algún interés." %}</p>
       {% endfor %}
     </div>
     {% if pagina.has_other_pages %}
-    <nav class="paginacion" aria-label="Páginas">
-      {% if pagina.has_previous %}<a href="?{{ parametros }}{% if parametros %}&{% endif %}pagina={{ pagina.previous_page_number }}">← Anterior</a>{% endif %}
-      <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
-      {% if pagina.has_next %}<a href="?{{ parametros }}{% if parametros %}&{% endif %}pagina={{ pagina.next_page_number }}">Siguiente →</a>{% endif %}
+    <nav class="paginacion" aria-label="{% translate 'Páginas' %}">
+      {% if pagina.has_previous %}<a href="?{{ parametros }}{% if parametros %}&{% endif %}pagina={{ pagina.previous_page_number }}">← {% translate "Anterior" %}</a>{% endif %}
+      <span>{% blocktranslate with actual=pagina.number total=pagina.paginator.num_pages %}Página {{ actual }} de {{ total }}{% endblocktranslate %}</span>
+      {% if pagina.has_next %}<a href="?{{ parametros }}{% if parametros %}&{% endif %}pagina={{ pagina.next_page_number }}">{% translate "Siguiente" %} →</a>{% endif %}
     </nav>
     {% endif %}
   </section>
