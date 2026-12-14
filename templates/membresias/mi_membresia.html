@@ -1,13 +1,35 @@
 {% extends 'base.html' %}
-{% load biotour %}
+{% load i18n biotour %}
 {% block titulo %}Mi membresía{% endblock %}
+{% block head %}
+<style>
+  .membresia-card { margin: 1.25rem 0; padding: 1.75rem; border-radius: 22px; box-shadow: 0 8px 24px rgba(34, 48, 31, .06); }
+  .membresia-cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .membresia-cabecera h2 { margin-top: 0; }
+  .estado-membresia { display: inline-flex; align-items: center; padding: .35rem .85rem; border-radius: 999px;
+    font-weight: 700; background: #eceee8; color: #4b5548; }
+  .estado-membresia.en-prueba { background: #fff3c4; color: #745300; }
+  .estado-membresia.activa { background: #d9ead3; color: #2f5a2a; }
+  .estado-membresia.vencida { background: #f9d5cc; color: #9a2f16; }
+  .estado-membresia.oculta, .estado-membresia.cancelada { background: #eceee8; color: #4b5548; }
+  .membresia-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .75rem; margin: 1rem 0; }
+  .membresia-dato { padding: .85rem 1rem; border: 1px solid var(--linea); border-radius: 14px; background: var(--fondo-claro); }
+  .membresia-dato strong { display: block; margin-bottom: .2rem; color: var(--gris); font-size: .85rem; }
+  @media (max-width: 540px) { .membresia-card { padding: 1.2rem; } }
+</style>
+{% endblock %}
 {% block contenido %}
 <h1>Mi membresía</h1>
 {% for s in suscripciones %}
-  <section class="tarjeta">
-    <h2>{{ s.emprendimiento.nombre }}</h2>
-    <p><strong>Plan:</strong> {{ s.plan }} · {% if s.monto_mensual %}{{ s.monto_mensual|clp }} al mes{% else %}precio a convenir con BioTour{% endif %}</p>
-    <p><strong>Estado:</strong> {{ s.get_estado_display }}</p>
+  <section class="tarjeta membresia-card">
+    <div class="membresia-cabecera">
+      <h2>{{ s.emprendimiento.nombre }}</h2>
+      <span class="estado-membresia {% if s.estado == 'EN_PRUEBA' %}en-prueba{% elif s.estado == 'ACTIVA' %}activa{% elif s.estado == 'VENCIDA' %}vencida{% elif s.estado == 'OCULTA' %}oculta{% elif s.estado == 'CANCELADA' %}cancelada{% endif %}">{{ s.get_estado_display }}</span>
+    </div>
+    <div class="membresia-datos">
+      <div class="membresia-dato"><strong>Plan:</strong> {{ s.plan }}</div>
+      <div class="membresia-dato"><strong>{% translate "Monto:" %}</strong> {% if s.monto_mensual %}{{ s.monto_mensual|clp }} al mes{% else %}precio a convenir con BioTour{% endif %}</div>
+    </div>
     {% if s.estado == 'EN_PRUEBA' %}
       <p>Tu prueba gratis termina el <strong>{{ s.fecha_fin_prueba|date:"d-m-Y" }}</strong> ({{ s.fecha_fin_prueba|timeuntil:hoy }}). Si pagas ahora, no pierdes los días gratis.</p>
     {% elif s.estado == 'ACTIVA' %}

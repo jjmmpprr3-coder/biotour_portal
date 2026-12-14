@@ -4,7 +4,7 @@
 <p><a href="{% url 'panel:solicitudes' %}">← Volver a solicitudes</a></p>
 <h1>{{ solicitud.nombre_emprendimiento }}</h1>
 <p>
-  <span class="etiqueta">{{ solicitud.get_estado_display }}</span>
+  <span class="etiqueta estado-{{ solicitud.estado|lower }}">{{ solicitud.get_estado_display }}</span>
   <span class="etiqueta {% if puede_formal %}formal{% else %}informal{% endif %}">{{ solicitud.get_situacion_tributaria_display }}</span>
 </p>
 

@@ -1,17 +1,39 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load static i18n %}
 {% load biotour %}
 {% block titulo %}{% translate "Quiero descubrir" %}{% endblock %}
 {% block head %}
 <style>
-  .descubrir { display: grid; grid-template-columns: 320px 1fr; gap: 1.5rem; align-items: start; }
-  .descubrir label { display: block; font-weight: 600; margin-top: .8rem; }
-  .descubrir .opciones label { font-weight: 400; margin-top: .3rem; }
-  .descubrir .opciones input { width: auto; }
-  .resultados { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
-  .ficha-mini { background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px; padding: 1rem; text-decoration: none; color: var(--texto); }
-  .etiqueta { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .8rem; background: #e6efe8; margin: 0 .3rem .3rem 0; }
-  @media (max-width: 760px) { .descubrir { grid-template-columns: 1fr; } }
+  .descubrir { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 2rem; align-items: start; }
+  .descubrir form { position: sticky; top: 100px; }
+  .descubrir label { display: block; font-weight: 700; margin-top: .8rem; }
+  .descubrir .opciones { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .55rem; }
+  .descubrir .opciones label {
+    display: inline-flex; align-items: center; gap: .45rem; margin: 0; padding: .5rem .85rem;
+    border: 2px solid var(--linea); border-radius: 999px; background: #fff; cursor: pointer;
+    font-size: .9rem; transition: background .2s, border-color .2s;
+  }
+  .descubrir .opciones label:has(input:checked) { background: var(--pastizal); border-color: var(--pastizal); }
+  .descubrir .opciones input { width: auto; accent-color: var(--bosque); }
+  .descubrir .errores { color: var(--error); }
+  .resultados { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+  .ficha-mini { display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid var(--linea);
+    border-radius: 20px; text-decoration: none; color: var(--texto); transition: transform .25s, box-shadow .25s; }
+  .ficha-mini:hover { transform: translateY(-4px); box-shadow: var(--sombra); }
+  .ficha-mini .foto { position: relative; aspect-ratio: 4 / 3; background: var(--cielo); }
+  .ficha-mini .foto img { width: 100%; height: 100%; object-fit: cover; }
+  .ficha-mini .cuerpo { display: flex; flex-direction: column; align-items: flex-start; gap: .45rem; padding: 1rem 1.1rem 1.2rem; }
+  .ficha-mini h3, .ficha-mini p { margin: 0; }
+  .etiqueta { display: inline-flex; padding: .2rem .65rem; border-radius: 999px; font-size: .78rem;
+    font-weight: 700; background: #e6e9c6; color: #4a5214; margin: .25rem .25rem 0 0; }
+  .etiqueta.formal { background: var(--cielo); color: var(--oscuro); }
+  .etiqueta.informal { background: #f4ecd6; color: #7a5a12; }
+  .etiqueta.calificacion { color: var(--naranjo); }
+  .referencial { position: absolute; left: .75rem; bottom: .75rem; padding: .2rem .6rem; border-radius: 999px;
+    background: rgba(34, 48, 31, .86); color: #fff; font-size: .75rem; font-weight: 700; }
+  @media (max-width: 1050px) { .resultados { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .descubrir { grid-template-columns: 1fr; } .descubrir form { position: static; } }
+  @media (max-width: 540px) { .resultados { grid-template-columns: 1fr; } }
 </style>
 {% endblock %}
 {% block contenido %}
@@ -39,10 +61,24 @@
       <div class="resultados">
         {% for e in recomendaciones %}
           <a class="ficha-mini" href="{% url 'emprendimientos:ficha' e.pk %}">
-            <h3>{{ e.nombre }}</h3>
-            <p class="nota">{{ e.comuna }} · {{ e.categoria }}</p>
-            <p>{% for i in e.intereses_en_comun %}<span class="etiqueta">{{ i }}</span>{% endfor %}</p>
-            {% if e.calificacion_promedio %}<p>★ {{ e.calificacion_promedio }}</p>{% endif %}
+            {% with foto=e.portada %}
+              <div class="foto">
+                {% if foto %}
+                  <img src="{{ foto.url_publica }}" alt="{{ e.nombre }}" loading="lazy">
+                {% else %}
+                  <img src="{% static 'img/portal/foto-' %}{{ e.pk|stringformat:"d"|slice:"-1:" }}.jpg"
+                       alt="{% translate 'Paisaje representativo de' %} {{ e.nombre }}" loading="lazy">
+                  <span class="referencial">{% translate "Imagen referencial" %}</span>
+                {% endif %}
+              </div>
+            {% endwith %}
+            <div class="cuerpo">
+              <h3>{{ e.nombre }}</h3>
+              <p class="nota">{{ e.comuna }} · {{ e.categoria }}</p>
+              <div>{% for i in e.intereses_en_comun %}<span class="etiqueta">{{ i }}</span>{% endfor %}</div>
+              {% if e.es_formal %}<span class="etiqueta formal">{% translate "Reserva en línea" %}</span>{% else %}<span class="etiqueta informal">{% translate "Contacto por WhatsApp" %}</span>{% endif %}
+              {% if e.calificacion_promedio %}<span class="etiqueta calificacion">★ {{ e.calificacion_promedio }}</span>{% endif %}
+            </div>
           </a>
         {% empty %}
           {% url 'emprendimientos:buscar' as url_buscar %}<p>{% blocktranslate %}Aún no tenemos lugares que coincidan con esos intereses. Prueba con otros o <a href="{{ url_buscar }}">explora todo el catálogo</a>.{% endblocktranslate %}</p>

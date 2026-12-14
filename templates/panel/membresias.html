@@ -3,10 +3,14 @@
 {% block titulo %}Membresías e ingresos{% endblock %}
 {% block panel %}
 <style>
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1rem 0; }
-  .kpi { background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px; padding: 1rem; }
-  .kpi .valor { font-size: 1.8rem; font-weight: 700; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.25rem 0; }
+  .kpi { background: #fff; border: 1px solid var(--linea); border-radius: 18px; padding: 1.25rem; box-shadow: 0 8px 24px rgba(34, 48, 31, .05); }
+  .kpi .valor { font-size: 1.8rem; font-weight: 700; color: var(--bosque); overflow-wrap: anywhere; }
   .kpi .rotulo { color: var(--suave); }
+  .tabla-contenedor { margin-bottom: 1rem; }
+  .resumen-estados { display: flex; flex-wrap: wrap; gap: .65rem; padding: 0; list-style: none; }
+  .resumen-estados li { display: flex; align-items: center; gap: .55rem; padding: .65rem .8rem; border: 1px solid var(--linea); border-radius: 12px; }
+  @media (max-width: 540px) { .kpis { grid-template-columns: 1fr; } }
 </style>
 <h1>Membresías e ingresos</h1>
 <p class="nota">Ingresos de BioTour por membresías. Las ventas y reservas de cada emprendedor son privadas y no se muestran aquí.</p>
@@ -20,7 +24,11 @@
 <div class="bloques acciones">
   <section class="tarjeta">
     <h2>Suscripciones por estado</h2>
-    <table class="tabla"><tbody>{% for nombre, total in por_estado %}<tr><td>{{ nombre }}</td><td>{{ total }}</td></tr>{% endfor %}</tbody></table>
+    <ul class="resumen-estados">
+      {% for nombre, total in por_estado %}
+        <li><span class="etiqueta {% if nombre == 'En prueba gratis' %}estado-prueba{% elif nombre == 'Activa' %}estado-activa{% elif nombre == 'Vencida (pago pendiente)' %}estado-vencida{% endif %}">{{ nombre }}</span><strong>{{ total }}</strong></li>
+      {% endfor %}
+    </ul>
   </section>
   <section class="tarjeta">
     <h2>Pruebas que terminan en 7 días</h2>
@@ -31,12 +39,14 @@
 </div>
 
 <h2>Últimos pagos</h2>
+<div class="tabla-contenedor">
 <table class="tabla">
   <thead><tr><th>Fecha</th><th>Emprendimiento</th><th>Plan</th><th>Monto</th><th>Pasarela</th><th>Estado</th></tr></thead>
   <tbody>
   {% for p in pagos %}
-    <tr><td>{{ p.fecha_pago|date:"d-m-Y H:i" }}</td><td>{{ p.suscripcion.emprendimiento.nombre }}</td><td>{{ p.plan }}</td><td>{{ p.monto|clp }}</td><td>{{ p.pasarela }}</td><td>{{ p.get_estado_display }}</td></tr>
+    <tr><td>{{ p.fecha_pago|date:"d-m-Y H:i" }}</td><td>{{ p.suscripcion.emprendimiento.nombre }}</td><td>{{ p.plan }}</td><td>{{ p.monto|clp }}</td><td>{{ p.pasarela }}</td><td><span class="etiqueta {% if p.estado == 'APROBADO' %}estado-aprobado{% elif p.estado == 'RECHAZADO' %}estado-rechazado{% else %}estado-pendiente-pago{% endif %}">{{ p.get_estado_display }}</span></td></tr>
   {% empty %}<tr><td colspan="6">Aún no hay pagos.</td></tr>{% endfor %}
   </tbody>
 </table>
+</div>
 {% endblock %}
