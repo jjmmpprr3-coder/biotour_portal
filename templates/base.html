@@ -37,7 +37,7 @@
           <button type="submit" class="enlace">{% translate "Salir" %}</button>
         </form>
       {% else %}
-        <a href="{% url 'cuentas:login' %}">{% translate "Iniciar sesión" %}</a>
+        <a href="{% url 'cuentas:login' %}{% if request.resolver_match.app_name != 'cuentas' %}?next={{ request.get_full_path|urlencode }}{% endif %}">{% translate "Iniciar sesión" %}</a>
       {% endif %}
       {% endblock %}
       <form action="{% url 'set_language' %}" method="post" class="en-linea selector-idioma" aria-label="{% translate 'Idioma' %}">{% csrf_token %}
@@ -78,7 +78,7 @@
       <div>
         <h4>{% translate "Para emprendedores" %}</h4>
         <a href="{% url 'afiliacion:afiliate' %}">{% translate "Afíliate" %}</a>
-        <a href="{% url 'cuentas:login' %}">{% translate "Iniciar sesión" %}</a>
+        <a href="{% url 'cuentas:login' %}{% if request.resolver_match.app_name != 'cuentas' %}?next={{ request.get_full_path|urlencode }}{% endif %}">{% translate "Iniciar sesión" %}</a>
       </div>
       <div>
         <h4>{% translate "Contacto" %}</h4>
