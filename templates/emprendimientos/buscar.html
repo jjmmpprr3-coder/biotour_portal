@@ -1,24 +1,40 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load static i18n %}
 {% block titulo %}{% translate "Explorar" %}{% endblock %}
 {% block head %}
 <style>
-  .buscador { display: grid; grid-template-columns: 260px 1fr; gap: 1.5rem; }
-  .filtros-lateral label { margin-top: .8rem; display: block; font-weight: 600; }
+  .buscador { display: grid; grid-template-columns: 270px 1fr; gap: 2.5rem; }
+  .filtros-lateral label { margin-top: .9rem; display: block; font-weight: 700; }
+  .filtros-lateral input, .filtros-lateral select { margin-top: .35rem; }
   .filtros-lateral .opciones label { font-weight: 400; margin-top: .3rem; }
   .filtros-lateral .opciones input, .filtros-lateral .casilla input { width: auto; }
-  .resultados { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
-  .ficha-mini { background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px; overflow: hidden;
-                text-decoration: none; color: var(--texto); display: flex; flex-direction: column; }
-  .ficha-mini img, .ficha-mini .sin-foto { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: #e6efe8; }
+  .limpiar-filtros { display: inline-block; margin-top: 1rem; color: var(--naranjo); font-weight: 700; }
+  .resumen-busqueda { margin: 0 0 1.25rem; color: var(--gris); }
+  .resultados { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; }
+  .ficha-mini { background: var(--blanco); border: 1px solid var(--borde); border-radius: 20px; overflow: hidden;
+                text-decoration: none; color: var(--texto); display: flex; flex-direction: column;
+                transition: transform .25s, box-shadow .25s; }
+  .ficha-mini:hover { transform: translateY(-4px); box-shadow: var(--sombra); }
+  .ficha-mini .foto { position: relative; aspect-ratio: 4/3; background: var(--cielo); }
+  .ficha-mini img, .ficha-mini .sin-foto { width: 100%; height: 100%; object-fit: cover; }
   .ficha-mini .sin-foto { display: flex; align-items: center; justify-content: center; color: var(--suave); }
   .ficha-mini .cuerpo { padding: .8rem 1rem 1rem; }
-  .ficha-mini h2 { font-size: 1.05rem; margin: 0 0 .3rem; }
-  .etiqueta { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .8rem; background: #e6efe8; margin-right: .3rem; }
+  .ficha-mini h2 { font-size: 1.15rem; margin: 0 0 .3rem; }
+  .etiqueta { display: inline-flex; align-items: center; padding: .22rem .65rem; border-radius: 999px; font-size: .78rem;
+              font-weight: 700; background: #e6e9c6; color: #4a5214; margin: .45rem .3rem 0 0; }
   .etiqueta.formal { background: #dbe8f5; color: var(--azul); }
   .etiqueta.informal { background: #f4ecd6; color: #7a5a12; }
+  .calificacion { color: var(--naranjo); }
+  .referencial {
+    position: absolute; left: .75rem; bottom: .75rem; padding: .2rem .6rem; border-radius: 999px;
+    background: rgba(34, 48, 31, .86); color: #fff; font-size: .75rem; font-weight: 700;
+  }
   .paginacion { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; }
-  @media (max-width: 760px) { .buscador { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) {
+    .buscador { grid-template-columns: 1fr; }
+    .resultados { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 390px) { .resultados { grid-template-columns: 1fr; } }
 </style>
 {% endblock %}
 {% block contenido %}
@@ -32,22 +48,30 @@
     <div class="opciones">{% for opcion in form.intereses %}<label>{{ opcion.tag }} {{ opcion.choice_label }}</label>{% endfor %}</div>
     <label class="casilla" style="font-weight:400">{{ form.reserva_en_linea }} {{ form.reserva_en_linea.label }}</label>
     <button type="submit" class="boton">{% translate "Buscar" %}</button>
-    {% if request.GET %}<p><a href="{% url 'emprendimientos:buscar' %}">{% translate "Limpiar filtros" %}</a></p>{% endif %}
+    {% if request.GET %}<p><a class="limpiar-filtros" href="{% url 'emprendimientos:buscar' %}">{% translate "Limpiar filtros" %}</a></p>{% endif %}
   </form>
 
   <section>
-    <p>{% blocktranslate count total=total %}{{ total }} resultado{% plural %}{{ total }} resultados{% endblocktranslate %}</p>
+    <p class="resumen-busqueda">{% blocktranslate count total=total %}{{ total }} resultado{% plural %}{{ total }} resultados{% endblocktranslate %}</p>
     <div class="resultados">
       {% for e in pagina %}
         <a class="ficha-mini" href="/emprendimientos/{{ e.pk }}/">
           {% with foto=e.portada %}
-            {% if foto %}<img src="{{ foto.url_publica }}" alt="{{ e.nombre }}" loading="lazy">{% else %}<div class="sin-foto">{% translate "Sin foto" %}</div>{% endif %}
+            <div class="foto">
+              {% if foto %}
+                <img src="{{ foto.url_publica }}" alt="{{ e.nombre }}" loading="lazy">
+              {% else %}
+                <img src="{% static 'img/portal/foto-' %}{{ e.pk|stringformat:"d"|slice:"-1:" }}.jpg"
+                     alt="{% translate 'Paisaje representativo de' %} {{ e.nombre }}" loading="lazy">
+                <span class="referencial">{% translate "Imagen referencial" %}</span>
+              {% endif %}
+            </div>
           {% endwith %}
           <div class="cuerpo">
             <h2>{{ e.nombre }}</h2>
             <p class="nota">{{ e.comuna }} · {{ e.categoria }}</p>
             {% if e.es_formal %}<span class="etiqueta formal">{% translate "Reserva en línea" %}</span>{% else %}<span class="etiqueta informal">{% translate "Contacto por WhatsApp" %}</span>{% endif %}
-            {% if e.calificacion_promedio %}<span class="etiqueta">★ {{ e.calificacion_promedio }}</span>{% endif %}
+            {% if e.calificacion_promedio %}<span class="etiqueta calificacion">★ {{ e.calificacion_promedio }}</span>{% endif %}
           </div>
         </a>
       {% empty %}
