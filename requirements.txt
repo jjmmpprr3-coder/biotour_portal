@@ -8,3 +8,5 @@ django-storages==1.14.6     # Almacenamiento de fotos, videos y documentos en la
 boto3==1.40.0               # Cliente S3 que usa django-storages
 mercadopago==2.3.0          # Pago de membresías con Mercado Pago
 Pillow==11.3.0              # Procesamiento de imágenes
+whitenoise==6.8.2           # Entrega los archivos estáticos en producción
+waitress==3.0.2             # Servidor de producción (WSGI) para Windows

@@ -50,6 +50,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # WhiteNoise entrega los estilos e imágenes del sitio cuando DEBUG está desactivado (producción).
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -144,12 +146,15 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 # Fotos, videos y documentos (datos no estructurados).
 # Sin credenciales se guardan en la carpeta media/ (desarrollo).
-# Con USE_OBJECT_STORAGE=1 se guardan en Cloudflare R2 / S3 (nube).
+# Con USE_OBJECT_STORAGE=1 se guardan en un almacenamiento de objetos compatible con S3 (Backblaze B2).
 USE_OBJECT_STORAGE = env_bool('USE_OBJECT_STORAGE', False)
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
     'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
 }
+if not DEBUG:
+    # En producción los archivos estáticos se sirven comprimidos (gzip) con WhiteNoise.
+    STORAGES['staticfiles'] = {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'}
 if USE_OBJECT_STORAGE:
     STORAGES['default'] = {
         'BACKEND': 'storages.backends.s3.S3Storage',
