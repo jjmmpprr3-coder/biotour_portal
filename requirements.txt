@@ -4,7 +4,7 @@ mysqlclient==2.2.7          # Conexión de Django con MySQL / MariaDB
 argon2-cffi==25.1.0         # Cifrado de contraseñas con Argon2
 python-dotenv==1.2.4        # Lee la configuración privada desde el archivo .env
 djangorestframework==3.16.1 # API REST para la integración con el módulo de Reservas
-django-storages==1.14.6     # Almacenamiento de fotos, videos y documentos en la nube (R2 / S3)
+django-storages==1.14.6     # Almacenamiento de fotos, videos y documentos en la nube (Backblaze B2, compatible con S3)
 boto3==1.40.0               # Cliente S3 que usa django-storages
 mercadopago==2.3.0          # Pago de membresías con Mercado Pago
 Pillow==11.3.0              # Procesamiento de imágenes
